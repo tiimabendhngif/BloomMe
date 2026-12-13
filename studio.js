@@ -788,35 +788,64 @@ try {
 }
 
 
+
 function stopRecording() {
 
-    if (!recorder) return;
+    if (!recorder) {
+        return;
+    }
 
-    if (recorder.state === "inactive") return;
+    const activeRecorder = recorder;
+    const activeStream = stream;
+    const type = state.type;
 
     try {
 
-        recorder.stop();
+        if (activeRecorder.state !== "inactive") {
+            activeRecorder.stop();
+        }
+
+        stopTimer();
 
         $("stopVideo").disabled = true;
         $("stopAudio").disabled = true;
 
-        stopTimer();
+        if (activeStream) {
+            activeStream.getTracks().forEach(track => {
+                track.stop();
+            });
+        }
+
+        $("camera").srcObject = null;
+        $("camera").hidden = true;
+
+        console.log("Recording stopped");
+
+        setTimeout(() => {
+            if (recorder === activeRecorder) {
+
+                releaseStream();
+                recorder = null;
+                setBusy(false, type);
+
+                $("status").textContent =
+                    "Recording could not be finalized. Please try again.";
+            }
+        }, 5000);
 
     } catch (error) {
 
-        console.error("Recording stop error:", error);
+        console.error("STOP ERROR:", error);
 
         releaseStream();
-
         recorder = null;
 
-        setBusy(false, state.type);
+        setBusy(false, type);
 
-        $("status").textContent =
-            error.message;
+        $("status").textContent = error.message;
     }
 }
+
 
 $("startVideo").onclick = () => {
     startRecording("video");
