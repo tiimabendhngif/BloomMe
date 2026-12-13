@@ -1512,7 +1512,7 @@ $("saveGift").onclick = async () => {
 
     try {
 
-        await storeGift(gift);
+       const onlineId = await saveGiftOnline(gift);
 
         if (currentVersion !== editVersion) {
 
@@ -1521,9 +1521,11 @@ $("saveGift").onclick = async () => {
             return;
         }
 
-        const url = new URL("reveal.html", location.href);
+        const url = new URL(
+    "https://tiimabendhngif.github.io/BloomMe/reveal.html"
+);
 
-        url.searchParams.set("id", id);
+        url.searchParams.set("id", onlineId);
 
         url.searchParams.set("lang", lang);
 
