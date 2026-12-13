@@ -566,3 +566,4 @@ $("next").onclick = () => {
 };
 
 changeLanguage(lang);
+

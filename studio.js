@@ -642,20 +642,20 @@ async function startRecording(type) {
     try {
 
         stream = await navigator.mediaDevices.getUserMedia(
-
-            type === "video"
-
-                ? {
-                    video: {
-                        facingMode: "user"
-                    },
-                    audio: true
-                }
-
-                : {
-                    audio: true
-                }
-        );
+    type === "video"
+        ? {
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 24, max: 30 }
+            },
+            audio: true
+        }
+        : {
+            audio: true
+        }
+);
 
         if (type === "video") {
 
@@ -675,17 +675,42 @@ async function startRecording(type) {
 
         const chunks = [];
 
-        const currentRecorder = new MediaRecorder(stream);
+        
+const candidates = type === "video"
+    ? [
+        "video/mp4",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+    ]
+    : [
+        "audio/mp4",
+        "audio/webm;codecs=opus",
+        "audio/webm"
+    ];
 
-        recorder = currentRecorder;
+const mimeType = candidates.find(m =>
+    typeof MediaRecorder.isTypeSupported === "function"
+    && MediaRecorder.isTypeSupported(m)
+);
 
-        currentRecorder.ondataavailable = event => {
+let currentRecorder;
 
-            if (event.data.size > 0) {
-
-                chunks.push(event.data);
+try {
+    currentRecorder = new MediaRecorder(stream, {
+        ...(mimeType ? { mimeType } : {}),
+        ...(type === "video"
+            ? {
+                videoBitsPerSecond: 1000000,
+                audioBitsPerSecond: 96000
             }
-        };
+            : {
+                audioBitsPerSecond: 96000
+            })
+    });
+} catch {
+    currentRecorder = new MediaRecorder(stream);
+}
+
 
         currentRecorder.onstop = () => {
 
@@ -740,7 +765,7 @@ async function startRecording(type) {
                 texts[lang].unsupported;
         };
 
-        currentRecorder.start();
+        currentRecorder.start(1000);
 
         setBusy(true, type);
 
@@ -1608,9 +1633,13 @@ $("saveGift").onclick = async () => {
             block: "start"
         });
 
-    } catch {
+    } catch (error) {
 
-        $("status").textContent = texts[lang].saveError;
+    console.error("SAVE GIFT ERROR", error);
+
+    $("status").textContent =
+        texts[lang].saveError + " " +
+        (error?.message || "");
 
     } finally {
 

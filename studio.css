@@ -634,3 +634,65 @@ html[dir="rtl"] #cardRecipient {
         print-color-adjust: exact !important;
     }
 }
+
+@media (max-width: 600px) {
+
+    .studio-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .editor {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .preview-column {
+        position: static;
+        min-width: 0;
+    }
+
+    .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .phone {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    video,
+    audio,
+    input,
+    textarea,
+    select {
+        max-width: 100%;
+    }
+
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+    .qr-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .print-card {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    #qrBox canvas,
+    #qrBox img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .gift {
+        overflow-wrap: anywhere;
+    }
+}
