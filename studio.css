@@ -1,0 +1,523 @@
+.studio-intro {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.studio-layout {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 35px;
+    align-items: start;
+}
+
+.editor {
+    background: #fffaf5;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    padding: 30px;
+}
+
+.section-label {
+    display: block;
+    margin-top: 35px;
+}
+
+/* EXPERIENCE TYPES */
+
+.type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.type-card {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 20px 10px;
+}
+
+.type-card > span {
+    display: block;
+    font-size: 35px;
+    color: var(--wine);
+    margin-bottom: 8px;
+}
+
+.type-card strong {
+    font-size: 13px;
+}
+
+.type-card.active,
+.theme-card.active {
+    border: 2px solid var(--wine);
+    background: #f5e0e6;
+}
+
+/* MEDIA PANEL */
+
+.media-panel {
+    padding: 15px;
+    margin: 25px 0;
+    border-radius: 15px;
+    background: #f5ece5;
+}
+
+.upload-box {
+    padding: 20px 12px;
+    border: 2px dashed #cfb6b8;
+    border-radius: 15px;
+    background: #fffaf5;
+    color: var(--wine);
+    text-align: center;
+}
+
+.upload-box input {
+    margin-top: 12px;
+    font-size: 12px;
+    padding: 8px;
+}
+
+video {
+    width: 100%;
+    max-height: 360px;
+    background: #201519;
+    border-radius: 15px;
+}
+
+audio {
+    width: 100%;
+}
+
+.camera-wrapper {
+    position: relative;
+}
+
+#camera {
+    display: block;
+}
+
+#recordingBadge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    color: white;
+    background: #00000099;
+    border-radius: 25px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    direction: ltr;
+}
+
+.red-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff334d;
+    animation: pulse 1s infinite;
+}
+
+#voiceAnimation {
+    font-size: 65px;
+    color: var(--wine);
+    background: var(--pink);
+    padding: 20px;
+    text-align: center;
+    border-radius: 15px;
+}
+
+#voiceAnimation.recording {
+    color: white;
+    background: #a82848;
+    animation: pulse 1s infinite;
+}
+
+#audioTimer {
+    text-align: center;
+    font-weight: 700;
+}
+
+/* PHOTO ALBUM */
+
+.photo-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.photo-item {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.photo-item img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-item button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 3px 9px;
+    border-radius: 50%;
+}
+
+/* THEMES */
+
+.theme-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.theme-card {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 5px;
+}
+
+.theme-card > span:last-child {
+    font-size: 11px;
+}
+
+.swatch {
+    display: block;
+    padding: 20px 8px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    font-size: 32px;
+}
+
+.romantic {
+    background: linear-gradient(145deg, #792e47, #b86f8a);
+    color: #fff1e8;
+}
+
+.memory {
+    background: linear-gradient(145deg, #e5cdb8, #b99a80);
+    color: #342923;
+}
+
+.happy {
+    background: linear-gradient(145deg, #fff1b8, #f6db91);
+    color: #65491d;
+}
+
+.healing {
+    background: linear-gradient(145deg, #edf2e7, #b6ccb0);
+    color: #38523c;
+}
+
+.full-button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+/* LIVE PREVIEW */
+
+.preview-column {
+    position: sticky;
+    top: 115px;
+    text-align: center;
+}
+
+.phone {
+    max-width: 420px;
+    margin: 15px auto;
+    padding: 10px;
+    background: #302421;
+    border-radius: 38px;
+    box-shadow: 0 20px 45px #34292330;
+}
+
+.gift {
+    position: relative;
+    min-height: 540px;
+    border-radius: 28px;
+    padding: 45px 22px 30px;
+    text-align: center;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.gift > :not(.gift-decoration) {
+    position: relative;
+    z-index: 1;
+}
+
+.gift p {
+    color: inherit;
+}
+
+.gift-brand {
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+
+.gift-decoration {
+    position: absolute;
+    top: -70px;
+    left: -30px;
+    font-size: 220px;
+    opacity: .1;
+    pointer-events: none;
+}
+
+#giftSymbol {
+    font-size: 85px;
+    margin: 25px 0;
+    animation: floating 4s infinite;
+}
+
+.gift h2 {
+    font-size: 38px;
+}
+
+.gift button {
+    background: #fff8ee;
+    color: var(--wine);
+}
+
+#giftContent {
+    margin-top: 25px;
+    animation: fadeIn .7s ease;
+}
+
+#giftMessage {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 26px;
+    white-space: pre-wrap;
+}
+
+#giftSender {
+    font-style: italic;
+}
+
+.album-image {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    background: #ffffff25;
+    border-radius: 12px;
+}
+
+#status {
+    color: var(--wine);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+#selectedBouquet {
+    font-size: 45px;
+}
+
+/* QR SECTION */
+
+#shareArea {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #f3e8df;
+    text-align: center;
+}
+
+.print-card {
+    background: #fffdf8;
+    border: 2px solid #dbc5b7;
+    outline: 1px solid #dbc5b7;
+    outline-offset: -8px;
+    border-radius: 15px;
+    max-width: 330px;
+    padding: 30px 15px;
+    margin: 25px auto;
+    text-align: center;
+    color: #342923;
+    overflow-wrap: anywhere;
+}
+
+.card-brand {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 43px;
+    font-weight: 700;
+    direction: ltr;
+}
+
+.card-brand span {
+    color: #792e47;
+    font-style: italic;
+}
+
+.card-flower {
+    font-size: 45px;
+    color: #792e47;
+}
+
+#cardRecipient {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 25px;
+    color: #792e47;
+    margin: 8px 0;
+}
+
+#qrBox {
+    background: white;
+    width: fit-content;
+    max-width: 100%;
+    margin: 15px auto;
+    padding: 22px;
+    border-radius: 5px;
+}
+
+#qrBox img,
+#qrBox canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+#cardScan {
+    color: #792e47;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card-divider {
+    width: 65px;
+    height: 1px;
+    background: #dbc5b7;
+    margin: 20px auto;
+}
+
+#cardSlogan {
+    letter-spacing: 1px;
+    font-size: 10px;
+}
+
+.qr-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.qr-actions button,
+.qr-actions a {
+    width: 100%;
+}
+
+.note {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* REVEAL PAGE */
+
+.reveal-wrapper {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+html[dir="rtl"] #giftMessage,
+html[dir="rtl"] #cardRecipient {
+    font-family: "Cairo", Tahoma, sans-serif;
+}
+
+/* ANIMATIONS */
+
+@keyframes pulse {
+    50% {
+        opacity: .45;
+    }
+}
+
+/* PRINT */
+
+@media print {
+
+    @page {
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #printCard,
+    #printCard * {
+        visibility: visible !important;
+    }
+
+    #printCard {
+        position: absolute !important;
+        top: 0;
+        left: 0;
+        width: 75mm;
+        max-width: 75mm;
+        margin: 0;
+        padding: 20px 10px;
+        break-inside: avoid;
+    }
+
+    #qrBox {
+        padding: 16px;
+    }
+
+    #qrBox img,
+    #qrBox canvas {
+        width: 45mm !important;
+        height: 45mm !important;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 850px) {
+
+    .studio-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .preview-column {
+        position: static;
+    }
+
+    .editor {
+        padding: 20px;
+    }
+
+    .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #shareArea {
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

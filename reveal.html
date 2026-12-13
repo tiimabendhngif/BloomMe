@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>BLOOM ME — Your special surprise</title>
+
+    <link rel="stylesheet" href="style.css?v=5">
+
+    <link rel="stylesheet" href="studio.css?v=5">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html" class="logo">
+        bloom<span>me.</span>
+    </a>
+
+    <div class="languages">
+
+        <button data-lang="fr">FR</button>
+
+        <button data-lang="en">EN</button>
+
+        <button data-lang="ar">العربية</button>
+
+    </div>
+
+</header>
+
+<main>
+
+    <section class="reveal-wrapper">
+
+        <div id="giftPreview" class="gift romantic">
+
+            <div class="gift-decoration">✿</div>
+
+            <span class="gift-brand">BLOOM ME</span>
+
+            <div id="giftSymbol">💐</div>
+
+            <h2 id="recipient"></h2>
+
+            <p id="intro"></p>
+
+            <button id="openGift" disabled></button>
+
+            <div id="giftContent" hidden>
+
+                <div id="giftMedia"></div>
+
+                <p id="giftMessage" dir="auto"></p>
+
+                <p id="giftSender"></p>
+
+            </div>
+
+            <p id="ending"></p>
+
+            <p id="status" role="status"></p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <a href="index.html" class="logo">
+        bloom<span>me.</span>
+    </a>
+
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(location.search);
+
+
+// =====================================
+// TRANSLATIONS
+// =====================================
+
+const texts = {
+
+    en: {
+
+        for: "For",
+
+        from: "With love,",
+
+        intro: "Someone has prepared a special surprise just for you.",
+
+        open: "Open my surprise ♡",
+
+        ending: "An emotion that never fades.",
+
+        loading: "Loading your surprise...",
+
+        missing: "This surprise is not available in this browser. Multimedia gifts must be shared through online storage to work on another device."
+    },
+
+    fr: {
+
+        for: "Pour",
+
+        from: "Avec affection,",
+
+        intro: "Quelqu'un a préparé une surprise spécialement pour vous.",
+
+        open: "Ouvrir ma surprise ♡",
+
+        ending: "Une émotion qui ne se fane jamais.",
+
+        loading: "Chargement de votre surprise...",
+
+        missing: "Cette surprise est introuvable dans ce navigateur. Un stockage en ligne est nécessaire pour partager les médias avec un autre appareil."
+    },
+
+    ar: {
+
+        for: "إلى",
+
+        from: "مع المحبة،",
+
+        intro: "هناك من أعدّ مفاجأة خاصة لك.",
+
+        open: "افتح مفاجأتك ♡",
+
+        ending: "مشاعر لا تذبل أبداً.",
+
+        loading: "جارٍ تحميل مفاجأتك...",
+
+        missing: "هذه المفاجأة غير متاحة في هذا المتصفح. يلزم تخزين الملفات عبر الإنترنت لمشاركتها مع جهاز آخر."
+    }
+};
+
+let lang = params.get("lang") || "en";
+
+let gift = null;
+
+let missing = false;
+
+let opened = false;
+
+let timer = null;
+
+const urls = [];
+
+const musicPlayer = new Audio();
+
+musicPlayer.loop = true;
+
+musicPlayer.volume = .2;
+
+
+// =====================================
+// LANGUAGE
+// =====================================
+
+function setLanguage(language) {
+
+    lang = ["fr", "en", "ar"].includes(language)
+        ? language
+        : "en";
+
+    document.documentElement.lang = lang;
+
+    document.documentElement.dir =
+        lang === "ar" ? "rtl" : "ltr";
+
+    const t = texts[lang];
+
+    $("intro").textContent = t.intro;
+
+    $("openGift").textContent = t.open;
+
+    $("ending").textContent = t.ending;
+
+    $("status").textContent = missing
+        ? t.missing
+        : gift ? "" : t.loading;
+
+    if (gift) {
+
+        $("recipient").textContent =
+            t.for + " " + gift.recipient;
+
+        $("giftMessage").textContent =
+            gift.message || "";
+
+        $("giftSender").textContent = gift.sender
+
+            ? t.from + " " + gift.sender
+
+            : "";
+    }
+
+    document.querySelectorAll("[data-lang]")
+        .forEach(button => {
+
+            const active = button.dataset.lang === lang;
+
+            button.classList.toggle("active", active);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+        });
+}
+
+document.querySelectorAll("[data-lang]")
+    .forEach(button => {
+
+        button.onclick = () => {
+            setLanguage(button.dataset.lang);
+        };
+    });
+
+
+// =====================================
+// LOAD SAVED GIFT
+// =====================================
+
+function loadGift(id) {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open("BloomMeDB", 1);
+
+        request.onupgradeneeded = () => {
+
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains("gifts")) {
+
+                db.createObjectStore("gifts", {
+
+                    keyPath: "id"
+                });
+            }
+        };
+
+        request.onerror = () => reject(request.error);
+
+        request.onsuccess = () => {
+
+            const db = request.result;
+
+            const tx = db.transaction("gifts", "readonly");
+
+            const query = tx.objectStore("gifts").get(id);
+
+            query.onsuccess = () => {
+
+                resolve(query.result);
+            };
+
+            query.onerror = () => {
+
+                reject(query.error);
+            };
+
+            tx.oncomplete = () => db.close();
+
+            tx.onabort = () => db.close();
+        };
+    });
+}
+
+function makeURL(file) {
+
+    const url = URL.createObjectURL(file);
+
+    urls.push(url);
+
+    return url;
+}
+
+
+// =====================================
+// OPEN SURPRISE
+// =====================================
+
+$("openGift").onclick = async () => {
+
+    if (!gift || opened) return;
+
+    opened = true;
+
+    $("openGift").hidden = true;
+
+    $("giftContent").hidden = false;
+
+
+    // VIDEO
+
+    if (gift.type === "video" && gift.video) {
+
+        const video = document.createElement("video");
+
+        video.src = makeURL(gift.video);
+
+        video.controls = true;
+
+        video.playsInline = true;
+
+        $("giftMedia").append(video);
+    }
+
+
+    // VOICE
+
+    if (gift.type === "voice" && gift.audio) {
+
+        const audio = document.createElement("audio");
+
+        audio.src = makeURL(gift.audio);
+
+        audio.controls = true;
+
+        $("giftMedia").append(audio);
+    }
+
+
+    // MEMORY ALBUM
+
+    if (gift.type === "album" && gift.photos?.length) {
+
+        const photos = gift.photos.map(makeURL);
+
+        const image = document.createElement("img");
+
+        image.className = "album-image";
+
+        image.alt = "Personal memory";
+
+        let index = 0;
+
+        image.src = photos[0];
+
+        $("giftMedia").append(image);
+
+        timer = setInterval(() => {
+
+            index = (index + 1) % photos.length;
+
+            image.src = photos[index];
+
+            image.animate(
+
+                [{ opacity: 0 }, { opacity: 1 }],
+
+                { duration: 500 }
+            );
+
+        }, gift.duration || 3000);
+    }
+
+
+    // BACKGROUND MUSIC
+
+    if (
+        gift.music &&
+        ["letter", "album"].includes(gift.type)
+    ) {
+
+        musicPlayer.src = makeURL(gift.music);
+
+        try {
+
+            await musicPlayer.play();
+
+        } catch {}
+    }
+};
+
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+async function initialize() {
+
+    setLanguage(lang);
+
+    try {
+
+        const id = params.get("id");
+
+        if (id) {
+
+            gift = await loadGift(id);
+
+        } else if (
+
+            params.has("recipient") ||
+
+            params.has("message")
+
+        ) {
+
+            // Compatibility with older text QR codes.
+
+            gift = {
+
+                recipient: params.get("recipient") || "",
+
+                sender: params.get("sender") || "",
+
+                message: params.get("message") || "",
+
+                type: "letter",
+
+                theme: params.get("theme") || "romantic",
+
+                bouquet: params.get("bouquet") || "💐"
+            };
+
+        } else {
+
+            const old = new URLSearchParams(
+                location.hash.slice(1)
+            );
+
+            if (old.has("msg")) {
+
+                gift = {
+
+                    recipient: old.get("to") || "",
+
+                    sender: "",
+
+                    message: old.get("msg"),
+
+                    type: "letter",
+
+                    theme: "romantic",
+
+                    bouquet: "💐"
+                };
+            }
+        }
+
+        if (!gift) {
+
+            missing = true;
+
+            setLanguage(lang);
+
+            return;
+        }
+
+        const themes = [
+
+            "romantic",
+
+            "memory",
+
+            "happy",
+
+            "healing"
+        ];
+
+        const theme = themes.includes(gift.theme)
+
+            ? gift.theme
+
+            : "romantic";
+
+        $("giftPreview").className = "gift " + theme;
+
+        $("giftSymbol").textContent =
+            gift.bouquet || "💐";
+
+        $("openGift").disabled = false;
+
+        setLanguage(lang);
+
+    } catch {
+
+        missing = true;
+
+        setLanguage(lang);
+    }
+}
+
+
+// =====================================
+// CLEANUP
+// =====================================
+
+window.addEventListener("pagehide", () => {
+
+    clearInterval(timer);
+
+    musicPlayer.pause();
+
+    urls.forEach(url => {
+
+        URL.revokeObjectURL(url);
+    });
+});
+
+initialize();
+
+</script>
+
+</body>
+</html>
