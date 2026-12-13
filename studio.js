@@ -1383,29 +1383,64 @@ function getQRImage() {
 // DOWNLOAD QR CODE
 // =====================================
 
-$("downloadQR").onclick = () => {
 
-    const source = getQRImage();
+$("downloadQR").onclick = async function () {
 
-    if (!source) {
+    if (!qrReady || !savedGift) return;
 
-        $("status").textContent = texts[lang].qrError;
+    const button = $("downloadQR");
 
-        return;
+    button.disabled = true;
+
+    try {
+
+        updatePrintCard();
+
+        await document.fonts.ready;
+
+        const card = document.getElementById("printCard");
+
+        const canvas = await html2canvas(card, {
+            scale: 4,
+            backgroundColor: null,
+            useCORS: true,
+            logging: false
+        });
+
+        const image = canvas.toDataURL("image/png");
+
+        const link = document.createElement("a");
+
+        link.href = image;
+
+        link.download =
+            "BLOOM-ME-CARD-" +
+            savedGift.theme +
+            "-" +
+            Date.now() +
+            ".png";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        console.log("FULL CARD DOWNLOADED");
+
+    } catch (error) {
+
+        console.error("CARD DOWNLOAD ERROR:", error);
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = !qrReady;
     }
 
-    const link = document.createElement("a");
-
-    link.href = source;
-
-    link.download = "BLOOM-ME-QR.png";
-
-    document.body.append(link);
-
-    link.click();
-
-    link.remove();
 };
+
 
 
 // =====================================
