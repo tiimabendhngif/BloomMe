@@ -1252,22 +1252,41 @@ async function storeGift(gift) {
 // PRINT CARD TEXT
 // =====================================
 
+
 function updatePrintCard() {
+
     if (!savedGift) return;
 
     const t = texts[lang];
 
-    const themes = ["romantic", "memory", "happy", "healing"];
-    const selectedTheme = themes.includes(savedGift.theme)
-        ? savedGift.theme
-        : "romantic";
+    const themes = [
+        "romantic",
+        "memory",
+        "happy",
+        "healing"
+    ];
 
-    $("printCard").className = "print-card " + selectedTheme;
-    $("cardFlower").textContent = savedGift.bouquet || "💐";
-    $("cardRecipient").textContent = (t.for || "For") + " " + (savedGift.recipient || "someone special");
-    $("cardScan").textContent = t.scan || "Scan to discover your surprise ♡";
-    $("cardSlogan").textContent = t.ending || "An emotion that never fades.";
+    const selectedTheme =
+        themes.includes(savedGift.theme)
+            ? savedGift.theme
+            : "romantic";
+
+    $("printCard").className =
+        "print-card " + selectedTheme;
+
+    if ($("cardFlower")) {
+        $("cardFlower").textContent =
+            savedGift.bouquet || "💐";
+    }
+
+    $("cardRecipient").textContent =
+        t.for + " " + savedGift.recipient;
+
+    $("cardScan").textContent = t.scan;
+
+    $("cardSlogan").textContent = t.ending;
 }
+
 
 // =====================================
 // GENERATE QR CODE
