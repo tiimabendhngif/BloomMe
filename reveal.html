@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
@@ -10,11 +11,80 @@
 
     <title>BLOOM ME — Your special surprise</title>
 
-    <link rel="stylesheet" href="style.css?v=5">
+    <meta name="referrer" content="no-referrer">
 
-    <link rel="stylesheet" href="studio.css?v=5">
+    <link rel="stylesheet" href="style.css?v=7">
 
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio.css?v=7">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        .reveal-wrapper {
+            max-width: 650px;
+            margin: 25px auto;
+        }
+
+        .gift {
+            min-height: 550px;
+        }
+
+        #giftMedia video {
+            width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+        }
+
+        #giftMedia audio {
+            width: 100%;
+        }
+
+        #status {
+            color: inherit;
+            font-size: 13px;
+        }
+
+        .loading {
+            width: 25px;
+            height: 25px;
+            border: 3px solid #ffffff40;
+            border-top-color: white;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .petal {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fall 5s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform:
+                    translateY(110vh)
+                    rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .petal {
+                display: none;
+            }
+        }
+
+    </style>
 
 </head>
 
@@ -27,13 +97,9 @@
     </a>
 
     <div class="languages">
-
         <button data-lang="fr">FR</button>
-
         <button data-lang="en">EN</button>
-
         <button data-lang="ar">العربية</button>
-
     </div>
 
 </header>
@@ -53,6 +119,8 @@
             <h2 id="recipient"></h2>
 
             <p id="intro"></p>
+
+            <div id="loading" class="loading"></div>
 
             <button id="openGift" disabled></button>
 
@@ -84,6 +152,14 @@
 
 </footer>
 
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabase.js?v=7"></script>
+
+
 <script>
 
 const $ = id => document.getElementById(id);
@@ -103,7 +179,8 @@ const texts = {
 
         from: "With love,",
 
-        intro: "Someone has prepared a special surprise just for you.",
+        intro:
+            "Someone has prepared a special surprise just for you.",
 
         open: "Open my surprise ♡",
 
@@ -111,7 +188,14 @@ const texts = {
 
         loading: "Loading your surprise...",
 
-        missing: "This surprise is not available in this browser. Multimedia gifts must be shared through online storage to work on another device."
+        missing:
+            "This surprise could not be found.",
+
+        error:
+            "Unable to load your surprise. Please try again.",
+
+        mediaError:
+            "Unable to play this media file."
     },
 
     fr: {
@@ -120,7 +204,8 @@ const texts = {
 
         from: "Avec affection,",
 
-        intro: "Quelqu'un a préparé une surprise spécialement pour vous.",
+        intro:
+            "Quelqu'un a préparé une surprise spécialement pour vous.",
 
         open: "Ouvrir ma surprise ♡",
 
@@ -128,7 +213,14 @@ const texts = {
 
         loading: "Chargement de votre surprise...",
 
-        missing: "Cette surprise est introuvable dans ce navigateur. Un stockage en ligne est nécessaire pour partager les médias avec un autre appareil."
+        missing:
+            "Cette surprise est introuvable.",
+
+        error:
+            "Impossible de charger votre surprise. Réessayez.",
+
+        mediaError:
+            "Impossible de lire ce fichier multimédia."
     },
 
     ar: {
@@ -137,7 +229,8 @@ const texts = {
 
         from: "مع المحبة،",
 
-        intro: "هناك من أعدّ مفاجأة خاصة لك.",
+        intro:
+            "هناك من أعدّ مفاجأة خاصة لك.",
 
         open: "افتح مفاجأتك ♡",
 
@@ -145,31 +238,38 @@ const texts = {
 
         loading: "جارٍ تحميل مفاجأتك...",
 
-        missing: "هذه المفاجأة غير متاحة في هذا المتصفح. يلزم تخزين الملفات عبر الإنترنت لمشاركتها مع جهاز آخر."
+        missing: "لم يتم العثور على المفاجأة.",
+
+        error: "تعذر تحميل المفاجأة. حاول مرة أخرى.",
+
+        mediaError: "تعذر تشغيل ملف الوسائط."
     }
 };
+
+
+// =====================================
+// STATE
+// =====================================
 
 let lang = params.get("lang") || "en";
 
 let gift = null;
 
-let missing = false;
-
 let opened = false;
 
-let timer = null;
+let statusKey = "loading";
 
-const urls = [];
+let timer = null;
 
 const musicPlayer = new Audio();
 
 musicPlayer.loop = true;
 
-musicPlayer.volume = .2;
+musicPlayer.volume = 0.2;
 
 
 // =====================================
-// LANGUAGE
+// LANGUAGES
 // =====================================
 
 function setLanguage(language) {
@@ -191,9 +291,8 @@ function setLanguage(language) {
 
     $("ending").textContent = t.ending;
 
-    $("status").textContent = missing
-        ? t.missing
-        : gift ? "" : t.loading;
+    $("status").textContent =
+        statusKey ? t[statusKey] : "";
 
     if (gift) {
 
@@ -203,19 +302,22 @@ function setLanguage(language) {
         $("giftMessage").textContent =
             gift.message || "";
 
-        $("giftSender").textContent = gift.sender
-
-            ? t.from + " " + gift.sender
-
-            : "";
+        $("giftSender").textContent =
+            gift.sender
+                ? t.from + " " + gift.sender
+                : "";
     }
 
     document.querySelectorAll("[data-lang]")
         .forEach(button => {
 
-            const active = button.dataset.lang === lang;
+            const active =
+                button.dataset.lang === lang;
 
-            button.classList.toggle("active", active);
+            button.classList.toggle(
+                "active",
+                active
+            );
 
             button.setAttribute(
                 "aria-pressed",
@@ -228,68 +330,50 @@ document.querySelectorAll("[data-lang]")
     .forEach(button => {
 
         button.onclick = () => {
+
             setLanguage(button.dataset.lang);
         };
     });
 
 
 // =====================================
-// LOAD SAVED GIFT
+// FLOWER ANIMATION
 // =====================================
 
-function loadGift(id) {
+function flowerAnimation() {
 
-    return new Promise((resolve, reject) => {
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) return;
 
-        const request = indexedDB.open("BloomMeDB", 1);
+    for (let i = 0; i < 25; i++) {
 
-        request.onupgradeneeded = () => {
+        const petal = document.createElement("span");
 
-            const db = request.result;
+        petal.className = "petal";
 
-            if (!db.objectStoreNames.contains("gifts")) {
+        petal.textContent =
+            ["🌸", "🌷", "♡", "❀"][i % 4];
 
-                db.createObjectStore("gifts", {
+        petal.style.left =
+            Math.random() * 100 + "vw";
 
-                    keyPath: "id"
-                });
-            }
-        };
+        petal.style.fontSize =
+            15 + Math.random() * 20 + "px";
 
-        request.onerror = () => reject(request.error);
+        petal.style.animationDelay =
+            Math.random() * 2 + "s";
 
-        request.onsuccess = () => {
+        document.body.append(petal);
 
-            const db = request.result;
+        setTimeout(() => {
 
-            const tx = db.transaction("gifts", "readonly");
+            petal.remove();
 
-            const query = tx.objectStore("gifts").get(id);
-
-            query.onsuccess = () => {
-
-                resolve(query.result);
-            };
-
-            query.onerror = () => {
-
-                reject(query.error);
-            };
-
-            tx.oncomplete = () => db.close();
-
-            tx.onabort = () => db.close();
-        };
-    });
-}
-
-function makeURL(file) {
-
-    const url = URL.createObjectURL(file);
-
-    urls.push(url);
-
-    return url;
+        }, 7500);
+    }
 }
 
 
@@ -307,42 +391,81 @@ $("openGift").onclick = async () => {
 
     $("giftContent").hidden = false;
 
+    flowerAnimation();
 
-    // VIDEO
+    const media = $("giftMedia");
+
+    media.replaceChildren();
+
+
+    // VIDEO MESSAGE
 
     if (gift.type === "video" && gift.video) {
 
         const video = document.createElement("video");
 
-        video.src = makeURL(gift.video);
+        video.src = gift.video;
 
         video.controls = true;
 
         video.playsInline = true;
 
-        $("giftMedia").append(video);
+        video.preload = "metadata";
+
+        video.onerror = () => {
+
+            statusKey = "mediaError";
+
+            setLanguage(lang);
+        };
+
+        media.append(video);
+
+        try {
+
+            await video.play();
+
+        } catch {
+
+            // Manual playback remains available.
+        }
     }
 
 
-    // VOICE
+    // VOICE MESSAGE
 
     if (gift.type === "voice" && gift.audio) {
 
         const audio = document.createElement("audio");
 
-        audio.src = makeURL(gift.audio);
+        audio.src = gift.audio;
 
         audio.controls = true;
 
-        $("giftMedia").append(audio);
+        audio.onerror = () => {
+
+            statusKey = "mediaError";
+
+            setLanguage(lang);
+        };
+
+        media.append(audio);
+
+        try {
+
+            await audio.play();
+
+        } catch {}
     }
 
 
     // MEMORY ALBUM
 
-    if (gift.type === "album" && gift.photos?.length) {
-
-        const photos = gift.photos.map(makeURL);
+    if (
+        gift.type === "album" &&
+        gift.photos &&
+        gift.photos.length
+    ) {
 
         const image = document.createElement("img");
 
@@ -352,21 +475,23 @@ $("openGift").onclick = async () => {
 
         let index = 0;
 
-        image.src = photos[0];
+        image.src = gift.photos[index];
 
-        $("giftMedia").append(image);
+        media.append(image);
 
         timer = setInterval(() => {
 
-            index = (index + 1) % photos.length;
+            index =
+                (index + 1) % gift.photos.length;
 
-            image.src = photos[index];
+            image.src = gift.photos[index];
 
             image.animate(
-
-                [{ opacity: 0 }, { opacity: 1 }],
-
-                { duration: 500 }
+                [
+                    { opacity: 0 },
+                    { opacity: 1 }
+                ],
+                { duration: 600 }
             );
 
         }, gift.duration || 3000);
@@ -380,86 +505,50 @@ $("openGift").onclick = async () => {
         ["letter", "album"].includes(gift.type)
     ) {
 
-        musicPlayer.src = makeURL(gift.music);
+        musicPlayer.src = gift.music;
 
         try {
 
             await musicPlayer.play();
 
-        } catch {}
+        } catch {
+
+            musicPlayer.controls = true;
+
+            media.append(musicPlayer);
+        }
     }
 };
 
 
 // =====================================
-// INITIALIZATION
+// LOAD SURPRISE FROM SUPABASE
 // =====================================
 
 async function initialize() {
 
     setLanguage(lang);
 
+    const id = params.get("id");
+
+    if (!id) {
+
+        statusKey = "missing";
+
+        $("loading").hidden = true;
+
+        setLanguage(lang);
+
+        return;
+    }
+
     try {
 
-        const id = params.get("id");
-
-        if (id) {
-
-            gift = await loadGift(id);
-
-        } else if (
-
-            params.has("recipient") ||
-
-            params.has("message")
-
-        ) {
-
-            // Compatibility with older text QR codes.
-
-            gift = {
-
-                recipient: params.get("recipient") || "",
-
-                sender: params.get("sender") || "",
-
-                message: params.get("message") || "",
-
-                type: "letter",
-
-                theme: params.get("theme") || "romantic",
-
-                bouquet: params.get("bouquet") || "💐"
-            };
-
-        } else {
-
-            const old = new URLSearchParams(
-                location.hash.slice(1)
-            );
-
-            if (old.has("msg")) {
-
-                gift = {
-
-                    recipient: old.get("to") || "",
-
-                    sender: "",
-
-                    message: old.get("msg"),
-
-                    type: "letter",
-
-                    theme: "romantic",
-
-                    bouquet: "💐"
-                };
-            }
-        }
+        gift = await loadGiftOnline(id);
 
         if (!gift) {
 
-            missing = true;
+            statusKey = "missing";
 
             setLanguage(lang);
 
@@ -467,13 +556,9 @@ async function initialize() {
         }
 
         const themes = [
-
             "romantic",
-
             "memory",
-
             "happy",
-
             "healing"
         ];
 
@@ -483,20 +568,36 @@ async function initialize() {
 
             : "romantic";
 
-        $("giftPreview").className = "gift " + theme;
+        $("giftPreview").className =
+            "gift " + theme;
 
         $("giftSymbol").textContent =
             gift.bouquet || "💐";
+
+        statusKey = "";
 
         $("openGift").disabled = false;
 
         setLanguage(lang);
 
-    } catch {
+        console.log("SURPRISE LOADED ONLINE");
 
-        missing = true;
+    } catch (error) {
+
+        console.error(
+            "SUPABASE ERROR:",
+            error.message
+        );
+
+        statusKey = "error";
+
+        $("openGift").disabled = true;
 
         setLanguage(lang);
+
+    } finally {
+
+        $("loading").hidden = true;
     }
 }
 
@@ -511,10 +612,6 @@ window.addEventListener("pagehide", () => {
 
     musicPlayer.pause();
 
-    urls.forEach(url => {
-
-        URL.revokeObjectURL(url);
-    });
 });
 
 initialize();

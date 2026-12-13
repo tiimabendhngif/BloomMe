@@ -119,3 +119,73 @@ async function saveGiftOnline(gift) {
 
     return giftId;
 }
+
+async function getMediaURL(path) {
+
+    if (!path) return null;
+
+    const { data, error } = await db.storage
+        .from(BUCKET_NAME)
+        .createSignedUrl(path, 3600);
+
+    if (error) {
+        throw error;
+    }
+
+    return data.signedUrl;
+}
+
+
+async function loadGiftOnline(id) {
+
+    await connectSupabase();
+
+    const { data: unlocked, error: accessError } =
+        await db.rpc("unlock_gift", {
+            p_gift_id: id
+        });
+
+    if (accessError) {
+        throw accessError;
+    }
+
+    if (!unlocked) {
+        throw new Error("Surprise not found.");
+    }
+
+    const { data, error } = await db
+        .from("gifts")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+        throw error;
+    }
+
+    const photos = await Promise.all(
+        (data.photo_paths || []).map(path =>
+            getMediaURL(path)
+        )
+    );
+
+    return {
+        id: data.id,
+        recipient: data.recipient,
+        sender: data.sender,
+        message: data.message,
+        type: data.type,
+        theme: data.theme,
+        bouquet: data.bouquet,
+        duration: data.duration,
+        lang: data.lang,
+
+        video: await getMediaURL(data.video_path),
+
+        audio: await getMediaURL(data.audio_path),
+
+        music: await getMediaURL(data.music_path),
+
+        photos: photos
+    };
+}
