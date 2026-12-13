@@ -642,20 +642,20 @@ async function startRecording(type) {
     try {
 
         stream = await navigator.mediaDevices.getUserMedia(
-    type === "video"
-        ? {
-            video: {
-                facingMode: "user",
-                width: { ideal: 640 },
-                height: { ideal: 480 },
-                frameRate: { ideal: 24, max: 30 }
-            },
-            audio: true
-        }
-        : {
-            audio: true
-        }
-);
+
+            type === "video"
+
+                ? {
+                    video: {
+                        facingMode: "user"
+                    },
+                    audio: true
+                }
+
+                : {
+                    audio: true
+                }
+        );
 
         if (type === "video") {
 
@@ -675,42 +675,17 @@ async function startRecording(type) {
 
         const chunks = [];
 
-        
-const candidates = type === "video"
-    ? [
-        "video/mp4",
-        "video/webm;codecs=vp8,opus",
-        "video/webm"
-    ]
-    : [
-        "audio/mp4",
-        "audio/webm;codecs=opus",
-        "audio/webm"
-    ];
+        const currentRecorder = new MediaRecorder(stream);
 
-const mimeType = candidates.find(m =>
-    typeof MediaRecorder.isTypeSupported === "function"
-    && MediaRecorder.isTypeSupported(m)
-);
+        recorder = currentRecorder;
 
-let currentRecorder;
+        currentRecorder.ondataavailable = event => {
 
-try {
-    currentRecorder = new MediaRecorder(stream, {
-        ...(mimeType ? { mimeType } : {}),
-        ...(type === "video"
-            ? {
-                videoBitsPerSecond: 1000000,
-                audioBitsPerSecond: 96000
+            if (event.data.size > 0) {
+
+                chunks.push(event.data);
             }
-            : {
-                audioBitsPerSecond: 96000
-            })
-    });
-} catch {
-    currentRecorder = new MediaRecorder(stream);
-}
-
+        };
 
         currentRecorder.onstop = () => {
 
@@ -787,65 +762,17 @@ try {
     }
 }
 
-
-
 function stopRecording() {
 
-    if (!recorder) {
-        return;
-    }
-
-    const activeRecorder = recorder;
-    const activeStream = stream;
-    const type = state.type;
-
-    try {
-
-        if (activeRecorder.state !== "inactive") {
-            activeRecorder.stop();
-        }
-
-        stopTimer();
+    if (recorder && recorder.state === "recording") {
 
         $("stopVideo").disabled = true;
+
         $("stopAudio").disabled = true;
 
-        if (activeStream) {
-            activeStream.getTracks().forEach(track => {
-                track.stop();
-            });
-        }
-
-        $("camera").srcObject = null;
-        $("camera").hidden = true;
-
-        console.log("Recording stopped");
-
-        setTimeout(() => {
-            if (recorder === activeRecorder) {
-
-                releaseStream();
-                recorder = null;
-                setBusy(false, type);
-
-                $("status").textContent =
-                    "Recording could not be finalized. Please try again.";
-            }
-        }, 5000);
-
-    } catch (error) {
-
-        console.error("STOP ERROR:", error);
-
-        releaseStream();
-        recorder = null;
-
-        setBusy(false, type);
-
-        $("status").textContent = error.message;
+        recorder.stop();
     }
 }
-
 
 $("startVideo").onclick = () => {
     startRecording("video");
