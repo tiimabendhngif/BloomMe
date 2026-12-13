@@ -765,7 +765,7 @@ try {
                 texts[lang].unsupported;
         };
 
-        currentRecorder.start(1000);
+        currentRecorder.start();
 
         setBusy(true, type);
 
@@ -787,15 +787,34 @@ try {
     }
 }
 
+
 function stopRecording() {
 
-    if (recorder && recorder.state === "recording") {
+    if (!recorder) return;
 
-        $("stopVideo").disabled = true;
+    if (recorder.state === "inactive") return;
 
-        $("stopAudio").disabled = true;
+    try {
 
         recorder.stop();
+
+        $("stopVideo").disabled = true;
+        $("stopAudio").disabled = true;
+
+        stopTimer();
+
+    } catch (error) {
+
+        console.error("Recording stop error:", error);
+
+        releaseStream();
+
+        recorder = null;
+
+        setBusy(false, state.type);
+
+        $("status").textContent =
+            error.message;
     }
 }
 
